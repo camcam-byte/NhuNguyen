@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Như &amp; Thiện: Đêm Giáng Sinh &amp; Bình Minh 2027</title>
+  <style>
+    :root {
+      --bg-0: #090d1a;
+      --bg-1: #131b33;
+      --panel: rgba(15, 23, 42, 0.78);
+      --panel-border: rgba(255, 255, 255, 0.16);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --rose: #fb7185;
+      --amber: #fbbf24;
+      --sky: #38bdf8;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background: radial-gradient(circle at top, #1e293b 0%, var(--bg-0) 68%);
+      color: var(--text);
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .app {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px;
+      gap: 10px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 18px;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(12px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.01em;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--rose), var(--amber));
+      box-shadow: 0 0 12px var(--amber);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button, select {
+      font: inherit;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 7px 11px;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease, opacity 0.2s ease;
+    }
+
+    button:hover:not(:disabled), select:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, #fda4af, #fbbf24);
+      color: #0f172a;
+      font-weight: 700;
+      border-color: transparent;
+    }
+
+    button.active {
+      background: rgba(251, 191, 36, 0.24);
+      border-color: rgba(251, 191, 36, 0.65);
+      color: #fef08a;
+    }
+
+    select option {
+      background: #0f172a;
+      color: #f8fafc;
+    }
+
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 300px;
+      max-height: 66dvh;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid var(--panel-border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      background: #0b1021;
+    }
+
+    #sceneSvg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #fxCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .scene-chip {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 6;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(9, 13, 26, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 12px;
+      backdrop-filter: blur(8px);
+    }
+
+    .progress-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      z-index: 7;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--rose), var(--amber));
+      transition: width 0.35s ease;
+    }
+
+    .char-layer {
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+    }
+
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes hopAnim {
+      0%, 100% { transform: translateY(0px); }
+      40% { transform: translateY(-18px); }
+      70% { transform: translateY(-6px); }
+    }
+
+    @keyframes waveArm {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-18deg); }
+    }
+
+    .anim-idle .char-body { animation: floatBob 3.4s ease-in-out infinite; }
+    .anim-hop .char-body { animation: hopAnim 1.4s ease-in-out infinite; }
+    .anim-wave .arm-right {
+      transform-origin: 34px 34px;
+      animation: waveArm 0.9s ease-in-out infinite;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 15;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(6, 10, 22, 0.72);
+      backdrop-filter: blur(6px);
+    }
+
+    .overlay.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 620px;
+      border-radius: 22px;
+      padding: 18px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 18px;
+      color: #fde68a;
+    }
+
+    .modal-sub {
+      margin: 0 0 12px;
+      font-size: 13.5px;
+      color: #e2e8f0;
+      min-height: 36px;
+    }
+
+    .arena {
+      position: relative;
+      width: 100%;
+      height: 230px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: linear-gradient(180deg, #090d22 0%, #1d2654 58%, #3b1d3a 100%);
+    }
+
+    .game-item {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 0;
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .game-item.done {
+      background: rgba(251, 191, 36, 0.25);
+      border-color: #fde047;
+      opacity: 0.65;
+    }
+
+    .modal-foot {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      color: #fde68a;
+    }
+
+    .dialogue {
+      border-radius: 22px;
+      padding: 16px 18px;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dialogue-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .speaker-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .speaker {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      background: rgba(251, 113, 133, 0.2);
+      border: 1px solid rgba(251, 113, 133, 0.45);
+      color: #fecdd3;
+    }
+
+    .loc {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .dialogue-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .dialogue-text {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.62;
+      min-height: 54px;
+      color: #f8fafc;
+    }
+
+    .error-banner {
+      display: none;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(190, 24, 93, 0.28);
+      border: 1px solid rgba(251, 113, 133, 0.6);
+      font-size: 13px;
+    }
+
+    @media (max-width: 640px) {
+      .stage-wrap { aspect-ratio: 4 / 3; max-height: 56dvh; }
+      .dialogue-text { font-size: 14.5px; }
+      .arena { height: 200px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>Như &amp; Thiện · Giáng Sinh &amp; 01/01/2027</span>
+      </div>
+      <div class="controls">
+        <select id="sceneSelect" aria-label="Chọn cảnh"></select>
+        <button id="btnAudio" type="button">♪ Nhạc: Tắt</button>
+        <button id="btnReplay" type="button">↺ Chơi lại</button>
+      </div>
+    </header>
+
+    <div id="errorBanner" class="error-banner"></div>
+
+    <section class="stage-wrap" aria-label="Sân khấu Visual Novel">
+      <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+      <div class="scene-chip">
+        <span id="sceneCounter">Cảnh 1 / 18</span>
+        <span>·</span>
+        <span id="sceneTitle">Mở màn</span>
+      </div>
+
+      <canvas id="fxCanvas"></canvas>
+
+      <svg id="sceneSvg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop id="skyStop0" offset="0%" stop-color="#0b132b" />
+            <stop id="skyStop1" offset="55%" stop-color="#1c2541" />
+            <stop id="skyStop2" offset="100%" stop-color="#3a506b" />
+          </linearGradient>
+          <radialGradient id="auraGrad" cx="50%" cy="48%" r="50%">
+            <stop id="auraStop" offset="0%" stop-color="#fb7185" stop-opacity="0.45" />
+            <stop offset="100%" stop-color="#0b132b" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id="groundGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1e293b" />
+            <stop offset="100%" stop-color="#070b14" />
+          </linearGradient>
+        </defs>
+
+        <rect x="0" y="0" width="1280" height="720" fill="url(#skyGrad)" />
+        <circle cx="640" cy="310" r="390" fill="url(#auraGrad)" />
+        <g id="layerStars"></g>
+        <g id="layerBg"></g>
+        <path d="M0 555 Q320 520 640 550 T1280 544 L1280 720 L0 720 Z" fill="url(#groundGrad)" />
+        <g id="layerGroundLights"></g>
+
+        <g id="charFriend" class="char-layer anim-idle" style="opacity:0"></g>
+        <g id="charTruc" class="char-layer anim-idle" style="opacity:0"></g>
+        <g id="charNhu" class="char-layer anim-idle" style="opacity:0"></g>
+        <g id="charThien" class="char-layer anim-idle" style="opacity:0"></g>
+
+        <g id="layerFg"></g>
+      </svg>
+
+      <!-- Mini-game 1: Scene 7 -->
+      <div id="overlayGift" class="overlay" role="dialog" aria-modal="true">
+        <div class="modal-card">
+          <div class="modal-head">
+            <h2 class="modal-title">🎁 Mini-game Cảnh 7: Ghép quà &amp; lời chúc Giáng Sinh</h2>
+            <span id="giftProgress" style="font-size:13px;color:#fde68a">0 / 5</span>
+          </div>
+          <p id="giftHint" class="modal-sub">Chạm vào 5 hộp quà ấm áp để mở lời khuyên dễ thương của Như.</p>
+          <div id="giftArena" class="arena"></div>
+          <div class="modal-foot">
+            <span>Đã mở đủ quà sẽ mở khóa cảnh tiếp theo</span>
+            <button id="btnGiftContinue" type="button" class="primary" disabled>Tiếp tục →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mini-game 2: Scene 17 -->
+      <div id="overlayWish" class="overlay" role="dialog" aria-modal="true">
+        <div class="modal-card">
+          <div class="modal-head">
+            <h2 class="modal-title">🏮 Mini-game Cảnh 17: Thả đèn &amp; sao ước nguyện 01/01/2027</h2>
+            <span id="wishProgress" style="font-size:13px;color:#fecdd3">0 / 4</span>
+          </div>
+          <p id="wishHint" class="modal-sub">Chạm vào 4 chiếc đèn trời để gửi lời chúc sinh nhật đầu năm cho Như &amp; Thiện.</p>
+          <div id="wishArena" class="arena"></div>
+          <div class="modal-foot">
+            <span>Đèn bay lên bầu trời sao 2027</span>
+            <button id="btnWishContinue" type="button" class="primary" disabled>Đến màn kết →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="dialogue" aria-live="polite">
+      <div class="dialogue-top">
+        <div class="speaker-wrap">
+          <span id="speakerBadge" class="speaker">Người dẫn chuyện</span>
+          <span id="locationTag" class="loc">Lâm Đồng</span>
+        </div>
+        <div class="dialogue-actions">
+          <button id="btnPrev" type="button">← Lùi</button>
+          <button id="btnAuto" type="button">▶ Tự động</button>
+          <button id="btnNext" type="button" class="primary">Tiếp tục →</button>
+        </div>
+      </div>
+      <p id="dialogueText" class="dialogue-text"></p>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      function showError(msg) {
+        const banner = document.getElementById("errorBanner");
+        if (!banner) return;
+        banner.textContent = "Thông báo: " + msg;
+        banner.style.display = "block";
+      }
+
+      window.addEventListener("error", function (e) {
+        showError(e && e.message ? e.message : "Đã xảy ra lỗi hiển thị.");
+      });
+
+      window.addEventListener("unhandledrejection", function (e) {
+        showError(e && e.reason ? String(e.reason) : "Lỗi tác vụ không đồng bộ.");
+      });
+
+      // Gentle Web Audio API ambient chime
+      const AudioEngine = (() => {
+        let ctx = null;
+        let enabled = false;
+        let intervalId = null;
+        const scale = [261.63, 329.63, 392.0, 493.88, 523.25, 587.33, 659.25];
+
+        function ensureCtx() {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          if (!ctx) ctx = new AC();
+          if (ctx.state === "suspended") ctx.resume().catch(() => {});
+          return ctx;
+        }
+
+        function tone(freq, dur = 1.7, vol = 0.032) {
+          if (!enabled) return;
+          const c = ensureCtx();
+          if (!c) return;
+          try {
+            const now = c.currentTime;
+            const osc = c.createOscillator();
+            const gain = c.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(vol, now + 0.06);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+            osc.connect(gain);
+            gain.connect(c.destination);
+            osc.start(now);
+            osc.stop(now + dur + 0.06);
+          } catch (_) {}
+        }
+
+        function toggle() {
+          enabled = !enabled;
+          if (enabled) {
+            tone(523.25, 1.2, 0.045);
+            intervalId = setInterval(() => {
+              const note = scale[Math.floor(Math.random() * scale.length)];
+              tone(note, 2.0, 0.028);
+            }, 1700);
+          } else if (intervalId) {
+            clearInterval(intervalId);
+            intervalId = null;
+          }
+          return enabled;
+        }
+
+        function tap() {
+          if (enabled) tone(659.25, 0.45, 0.028);
+        }
+
+        return { toggle, tap };
+      })();
+
+      // 18 Scenes (no hair/glasses notes in dialogue)
+      const SCENES = [
+        {
+          id: 1, title: "Mở màn", location: "Lâm Đồng · Đêm cuối năm", speaker: "Người dẫn chuyện",
+          text: "Món quà nhỏ tặng Như dịp Giáng Sinh & 01/01/2027: một hành trình ấm áp của tình bạn, những buổi học chung và khoảnh khắc bên nhau.",
+          sky: ["#12132e", "#2b1d42", "#592c4d"], aura: "#fb7185", bg: "lamdong", snow: 0.65, shooting: true,
+          chars: {
+            nhu: { show: true, x: 540, y: 428, mood: "happy", anim: "anim-wave" },
+            thien: { show: true, x: 775, y: 422, mood: "gentle", anim: "anim-idle" },
+            truc: { show: true, x: 315, y: 432, mood: "happy", anim: "anim-wave" },
+            friend: { show: false }
+          }
+        },
+        {
+          id: 2, title: "Lớp học ấm áp", location: "Lớp học · Lâm Đồng", speaker: "Như",
+          text: "Hôm nay tiết học vui ghê! Đứa nào chưa hiểu chỗ nào cứ gọi tui, mình cùng rà lại từng bước nha.",
+          sky: ["#1d2b44", "#334e68", "#627d98"], aura: "#fde68a", bg: "classroom", snow: 0.12, shooting: false,
+          chars: {
+            nhu: { show: true, x: 640, y: 430, mood: "happy", anim: "anim-hop" },
+            thien: { show: false },
+            truc: { show: true, x: 420, y: 434, mood: "smile", anim: "anim-idle" },
+            friend: { show: true, x: 860, y: 434, mood: "happy", anim: "anim-idle" }
+          }
+        },
+        {
+          id: 3, title: "Học bài cùng nhau", location: "Góc học nhóm", speaker: "Trúc",
+          text: "Nhờ bà tóm tắt mấy công thức này mà tui bớt rối hẳn. Bà giảng vừa chậm vừa dễ hiểu thiệt luôn á.",
+          sky: ["#241b17", "#463226", "#73533d"], aura: "#fcd34d", bg: "classroom", snow: 0.08, shooting: false,
+          chars: {
+            nhu: { show: true, x: 530, y: 436, mood: "gentle", anim: "anim-idle" },
+            thien: { show: false },
+            truc: { show: true, x: 750, y: 436, mood: "think", anim: "anim-idle" },
+            friend: { show: false }
+          }
+        },
+        {
+          id: 4, title: "Quán nước ven đồi", location: "Quán nước · Lâm Đồng", speaker: "Như",
+          text: "Học xong một vòng rồi, uống ly trà ấm cho đỡ lạnh đi bà. Nghỉ ngơi đúng lúc cũng là cách giữ sức đó.",
+          sky: ["#24172f", "#472c4d", "#7d495e"], aura: "#fdba74", bg: "cafe", snow: 0.2, shooting: false,
+          chars: {
+            nhu: { show: true, x: 515, y: 436, mood: "happy", anim: "anim-idle" },
+            thien: { show: false },
+            truc: { show: true, x: 765, y: 436, mood: "happy", anim: "anim-idle" },
+            friend: { show: false }
+          }
+        },
+        {
+          id: 5, title: "Góc ăn vặt nóng hổi", location: "Góc ăn vặt · Lâm Đồng", speaker: "Người dẫn chuyện",
+          text: "Giữa làn khói thơm lừng, Như luôn để phần ngon nhất cho bạn bè, chẳng bao giờ quên hỏi ai thích món gì.",
+          sky: ["#2d1916", "#5c2d24", "#944d33"], aura: "#fb923c", bg: "food", snow: 0.1, shooting: false,
+          chars: {
+            nhu: { show: true, x: 470, y: 436, mood: "gentle", anim: "anim-idle" },
+            thien: { show: false },
+            truc: { show: true, x: 675, y: 438, mood: "shy", anim: "anim-idle" },
+            friend: { show: true, x: 890, y: 438, mood: "happy", anim: "anim-idle" }
+          }
+        },
+        {
+          id: 6, title: "Lời khuyên chân thành", location: "Đường dốc thông", speaker: "Như",
+          text: "Đừng tự ép mình quá mức nha bà. Cứ đi từng bước vững vàng, tụi mình luôn ở đây cổ vũ bà.",
+          sky: ["#16243d", "#2c4a6e", "#5b7c99"], aura: "#fef08a", bg: "lamdong", snow: 0.4, shooting: false,
+          chars: {
+            nhu: { show: true, x: 650, y: 428, mood: "gentle", anim: "anim-wave" },
+            thien: { show: false },
+            truc: { show: true, x: 440, y: 434, mood: "touched", anim: "anim-idle" },
+            friend: { show: true, x: 860, y: 434, mood: "smile", anim: "anim-idle" }
+          }
+        },
+        {
+          id: 7, title: "Hộp quà lời chúc", location: "Mini-game Giáng Sinh", speaker: "Người dẫn chuyện",
+          text: "Mở 5 hộp quà ấm áp chứa lời khuyên của Như để thắp sáng con đường Giáng Sinh nhé!",
+          sky: ["#0d1530", "#222b59", "#4f2d5e"], aura: "#fde047", bg: "xmas", snow: 0.75, shooting: true,
+          minigame: "gift",
+          chars: {
+            nhu: { show: true, x: 640, y: 428, mood: "happy", anim: "anim-hop" },
+            thien: { show: false },
+            truc: { show: false },
+            friend: { show: false }
+          }
+        },
+        {
+          id: 8, title: "Lâm Đồng se lạnh", location: "Lâm Đồng · Chiều Giáng Sinh", speaker: "Như",
+          text: "Ngoài trời bắt đầu lất phất tuyết rồi. Không biết ở Sài Gòn anh Thiện tan học đại học kịp chưa ta.",
+          sky: ["#18223d", "#2b3b66", "#584b7a"], aura: "#93c5fd", bg: "lamdong", snow: 0.85, shooting: false,
+          chars: {
+            nhu: { show: true, x: 560, y: 428, mood: "think", anim: "anim-idle" },
+            thien: { show: false },
+            truc: { show: false },
+            friend: { show: false }
+          }
+        },
+        {
+          id: 9, title: "Sài Gòn rực rỡ", location: "Sài Gòn · Đêm Giáng Sinh", speaker: "Thiện",
+          text: "Xong buổi học đại học rồi. Dù cách nhau xa, hộp quà Noel này anh vẫn giữ thật cẩn thận cho em.",
+          sky: ["#111827", "#1e293b", "#4c1d95"], aura: "#f59e0b", bg: "saigon", snow: 0.25, shooting: false,
+          chars: {
+            nhu: { show: false },
+            thien: { show: true, x: 640, y: 422, mood: "gentle", anim: "anim-wave" },
+            truc: { show: false },
+            friend: { show: false }
+          }
+        },
+        {
+          id: 10, title: "Gặp nhau trong đêm Noel", location: "Đường phố Giáng Sinh", speaker: "Người dẫn chuyện",
+          text: "Giữa ánh đèn thông lấp lánh, khoảng cách Lâm Đồng – Sài Gòn như tan biến. Hai người bước lại gần nhau.",
+          sky: ["#0f172a", "#381236", "#7f1d1d"], aura: "#fda4af", bg: "xmas", snow: 1.0, shooting: true,
+          chars: {
+            nhu: { show: true, x: 545, y: 426, mood: "surprised", anim: "anim-hop" },
+            thien: { show: true, x: 735, y: 422, mood: "smile", anim: "anim-idle" },
+            truc: { show: false },
+            friend: { show: false }
+          }
+        },
+        {
+          id: 11, title: "Khoảnh khắc Giáng Sinh", location: "Quảng trường thông sáng", speaker: "Như",
+          text: "Em cứ nghĩ đêm nay chỉ có thể gọi video thôi chứ… Cảm ơn anh đã đến bên em giữa mùa Noel đẹp nhất.",
+          sky: ["#17143b", "#32226e", "#6e2b5e"], aura: "#fcd34d", bg: "xmas", snow: 0.9, shooting: false,
+          chars: {
+            nhu: { show: true, x: 590, y: 426, mood: "shy", anim: "anim-idle" },
+            thien: { show: true, x: 690, y: 422, mood: "gentle", anim: "anim-idle" },
+            truc: { show: false },
+            friend: { show: false }
+          }
+        },
+        {
+          id: 12, title: "Đếm ngược sang 2027", location: "Bầu trời giao thừa", speaker: "Người dẫn chuyện",
+          text: "Ba… hai… một! Những chùm sáng đầu tiên khép lại năm cũ, mở ra đêm 01/01/2027 đầy bất ngờ.",
+          sky: ["#090d1a", "#1e1b4b", "#831843"], aura: "#fde047", bg: "stars", snow: 0.6, shooting: true,
+          chars: {
+            nhu: { show: true, x: 575, y: 426, mood: "happy", anim: "anim-hop" },
+            thien: { show: true, x: 705, y: 422, mood: "happy", anim: "anim-wave" },
+            truc: { show: false },
+            friend: { show: false }
+          }
+        },
+        {
+          id: 13, title: "Sinh nhật bất ngờ 01/01/2027", location: "Đồi sao · 01/01/2027", speaker: "Thiện",
+          text: "Chúc mừng sinh nhật em, 01/01/2027! Anh giấu chiếc bánh này nãy giờ để dành cho khoảnh khắc đầu năm của tụi mình.",
+          sky: ["#060a18", "#172554", "#3b0764"], aura: "#fef08a", bg: "stars", snow: 0.35, shooting: true,
+          props: "cake",
+          chars: {
+            nhu: { show: true, x: 545, y: 430, mood: "surprised", anim: "anim-idle" },
+            thien: { show: true, x: 735, y: 428, mood: "smile", anim: "anim-idle" },
+            truc: { show: false },
+            friend: { show: false }
+          }
+        },
+        {
+          id: 14, title: "Ngắm sao ước nguyện", location: "Đồi sao · 01/01/2027", speaker: "Như",
+          text: "Ngọn nến lung linh dưới dải sao… Em ước năm 2027 nào cũng bình yên, và những người thương mình luôn vui khỏe.",
+          sky: ["#050814", "#0f172a", "#312e81"], aura: "#fde68a", bg: "stars", snow: 0.3, shooting: true,
+          props: "cake",
+          chars: {
+            nhu: { show: true, x: 585, y: 432, mood: "touched", anim: "anim-idle" },
+            thien: { show: true, x: 695, y: 430, mood: "gentle", anim: "anim-idle" },
+            truc: { show: false },
+            friend: { show: false }
+          }
+        },
+        {
+          id: 15, title: "Góc nhìn của Trúc", location: "Đồi sao · 01/01/2027", speaker: "Trúc",
+          text: "Nhìn hai người rạng rỡ dưới bầu trời đầu năm, tui cũng mỉm cười theo. Cuối năm rồi, cho tui gửi lời cảm ơn đến bà nha.",
+          sky: ["#121c33", "#2c3e50", "#5d4954"], aura: "#fbcfe8", bg: "stars", snow: 0.4, shooting: false,
+          chars: {
+            nhu: { show: true, x: 645, y: 428, mood: "touched", anim: "anim-idle" },
+            thien: { show: true, x: 850, y: 424, mood: "smile", anim: "anim-idle" },
+            truc: { show: true, x: 420, y: 432, mood: "touched", anim: "anim-wave" },
+            friend: { show: false }
+          }
+        },
+        {
+          id: 16, title: "Lời cảm ơn chân thành", location: "Đồi thông · Cuối năm", speaker: "Trúc",
+          text: "Cảm ơn bà vì năm nay đã ở bên tui nhiều đến vậy: từ những buổi học chung, đi ăn, đi uống nước đến những lời khuyên chân thành. Tình bạn này quý lắm!",
+          sky: ["#1c194a", "#4c1d95", "#9d174d"], aura: "#fde68a", bg: "lamdong", snow: 0.5, shooting: true,
+          chars: {
+            nhu: { show: true, x: 700, y: 428, mood: "touched", anim: "anim-wave" },
+            thien: { show: false },
+            truc: { show: true, x: 515, y: 432, mood: "touched", anim: "anim-idle" },
+            friend: { show: false }
+          }
+        },
+        {
+          id: 17, title: "Thả đèn ước nguyện", location: "Mini-game 01/01/2027", speaker: "Người dẫn chuyện",
+          text: "Thả 4 chiếc đèn trời mang theo lời chúc sinh nhật đầu năm cho Như, Thiện và những người bạn thân.",
+          sky: ["#0b091c", "#27173a", "#5b2333"], aura: "#fb923c", bg: "stars", snow: 0.25, shooting: true,
+          minigame: "wish",
+          chars: {
+            nhu: { show: true, x: 540, y: 428, mood: "happy", anim: "anim-wave" },
+            thien: { show: true, x: 740, y: 424, mood: "smile", anim: "anim-wave" },
+            truc: { show: true, x: 340, y: 432, mood: "happy", anim: "anim-idle" },
+            friend: { show: false }
+          }
+        },
+        {
+          id: 18, title: "Màn kết", location: "Giáng Sinh & 01/01/2027", speaker: "Người dẫn chuyện",
+          text: "Chúc Như một mùa Giáng Sinh an lành, tuổi mới 01/01/2027 rực rỡ, và chuyện tình với Thiện luôn ấm áp dù cách xa. Hẹn gặp lại ở những hành trình sau!",
+          sky: ["#13122b", "#31102f", "#7c2d12"], aura: "#fde047", bg: "xmas", snow: 0.7, shooting: true,
+          props: "cake",
+          chars: {
+            nhu: { show: true, x: 565, y: 426, mood: "happy", anim: "anim-hop" },
+            thien: { show: true, x: 715, y: 422, mood: "gentle", anim: "anim-idle" },
+            truc: { show: true, x: 350, y: 432, mood: "happy", anim: "anim-wave" },
+            friend: { show: false }
+          }
+        }
+      ];
+
+      function buildCharacterSVG(role, mood = "happy") {
+        const pal = {
+          nhu: { hair: "#4a2c2a", coat: "#f472b6", scarf: "#fde68a", skin: "#fde2d2", accent: "#fb7185" },
+          thien: { hair: "#1e293b", coat: "#3b82f6", scarf: "#e2e8f0", skin: "#f5d5c3", accent: "#60a5fa" },
+          truc: { hair: "#2b1d26", coat: "#a78bfa", scarf: "#fbcfe8", skin: "#fde4d6", accent: "#c084fc" },
+          friend: { hair: "#5c4033", coat: "#34d399", scarf: "#fef3c7", skin: "#f7d9c8", accent: "#10b981" }
+        }[role] || { hair: "#4a2c2a", coat: "#f472b6", scarf: "#fde68a", skin: "#fde2d2", accent: "#fb7185" };
+
+        const eyesMap = {
+          happy: `<path d="M-16 -6 Q-10 -14 -4 -6" stroke="#0f172a" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M4 -6 Q10 -14 16 -6" stroke="#0f172a" stroke-width="2.6" fill="none" stroke-linecap="round"/>`,
+          smile: `<circle cx="-10" cy="-7" r="3.5" fill="#0f172a"/><circle cx="10" cy="-7" r="3.5" fill="#0f172a"/><circle cx="-9" cy="-8.5" r="1.2" fill="#fff"/><circle cx="11" cy="-8.5" r="1.2" fill="#fff"/>`,
+          gentle: `<path d="M-15 -7 Q-10 -11 -5 -7" stroke="#0f172a" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M5 -7 Q10 -11 15 -7" stroke="#0f172a" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+          shy: `<path d="M-15 -6 Q-10 -10 -5 -6" stroke="#0f172a" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M5 -6 Q10 -10 15 -6" stroke="#0f172a" stroke-width="2.2" fill="none" stroke-linecap="round"/><ellipse cx="-18" cy="1" rx="6" ry="3.2" fill="#fb7185" opacity="0.45"/><ellipse cx="18" cy="1" rx="6" ry="3.2" fill="#fb7185" opacity="0.45"/>`,
+          surprised: `<circle cx="-10" cy="-7" r="5" fill="#fff" stroke="#0f172a" stroke-width="2"/><circle cx="10" cy="-7" r="5" fill="#fff" stroke="#0f172a" stroke-width="2"/><circle cx="-10" cy="-7" r="2.2" fill="#0f172a"/><circle cx="10" cy="-7" r="2.2" fill="#0f172a"/>`,
+          touched: `<circle cx="-10" cy="-7" r="3.2" fill="#0f172a"/><circle cx="10" cy="-7" r="3.2" fill="#0f172a"/><ellipse cx="-17" cy="2" rx="5.5" ry="3" fill="#fda4af" opacity="0.5"/><ellipse cx="17" cy="2" rx="5.5" ry="3" fill="#fda4af" opacity="0.5"/>`,
+          think: `<circle cx="-10" cy="-8" r="3" fill="#0f172a"/><path d="M5 -8 L15 -6" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round"/>`
+        };
+
+        const mouthMap = {
+          happy: `<path d="M-8 5 Q0 15 8 5 Z" fill="#fb7185" stroke="#9f1239" stroke-width="1.6"/>`,
+          smile: `<path d="M-7 5 Q0 12 7 5" stroke="#9f1239" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
+          gentle: `<path d="M-5 6 Q0 10 5 6" stroke="#831843" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+          shy: `<path d="M-4 6 Q0 9 4 6" stroke="#9f1239" stroke-width="1.8" fill="none" stroke-linecap="round"/>`,
+          surprised: `<ellipse cx="0" cy="8" rx="4.5" ry="5.5" fill="#fb7185" stroke="#9f1239" stroke-width="1.6"/>`,
+          touched: `<path d="M-6 6 Q0 12 6 6" stroke="#9f1239" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+          think: `<path d="M-3 7 Q2 5 6 8" stroke="#475569" stroke-width="2" fill="none" stroke-linecap="round"/>`
+        };
+
+        const glasses = role === "truc"
+          ? `<rect x="-21" y="-14" width="17" height="12" rx="4" fill="rgba(255,255,255,0.2)" stroke="#f8fafc" stroke-width="2.2"/><rect x="4" y="-14" width="17" height="12" rx="4" fill="rgba(255,255,255,0.2)" stroke="#f8fafc" stroke-width="2.2"/><line x1="-4" y1="-8" x2="4" y2="-8" stroke="#f8fafc" stroke-width="2.2"/>`
+          : "";
+
+        const ponytail = role === "truc"
+          ? `<path d="M24 -36 Q54 -42 62 -12 Q46 -18 28 -22 Z" fill="${pal.hair}"/><circle cx="29" cy="-31" r="4.5" fill="${pal.accent}"/>`
+          : "";
+
+        const hairBack = role === "nhu"
+          ? `<rect x="-34" y="-42" width="68" height="92" rx="30" fill="${pal.hair}"/>`
+          : `<rect x="-30" y="-42" width="60" height="46" rx="22" fill="${pal.hair}"/>`;
+
+        return `
+          <g class="char-body">
+            <ellipse cx="0" cy="136" rx="42" ry="10" fill="rgba(0,0,0,0.36)"/>
+            <rect x="-20" y="72" width="14" height="60" rx="7" fill="#1e293b"/>
+            <rect x="6" y="72" width="14" height="60" rx="7" fill="#1e293b"/>
+            <ellipse cx="-13" cy="133" rx="11" ry="6" fill="${pal.accent}"/>
+            <ellipse cx="13" cy="133" rx="11" ry="6" fill="${pal.accent}"/>
+            <path d="M-34 26 Q0 18 34 26 L42 98 Q0 106 -42 98 Z" fill="${pal.coat}"/>
+            <path d="M-24 22 Q0 34 24 22 L28 38 Q0 48 -28 38 Z" fill="${pal.scarf}"/>
+            <path class="arm-left" d="M-34 32 L-54 78 L-40 84 L-24 44 Z" fill="${pal.coat}"/>
+            <path class="arm-right" d="M34 32 L54 76 L40 82 L24 44 Z" fill="${pal.coat}"/>
+            <circle cx="-47" cy="83" r="7" fill="${pal.skin}"/>
+            <circle cx="47" cy="81" r="7" fill="${pal.skin}"/>
+            ${ponytail}
+            ${hairBack}
+            <circle cx="0" cy="-6" r="30" fill="${pal.skin}"/>
+            <path d="M-31 -22 Q-16 -44 0 -28 Q16 -44 31 -22 Q15 -26 0 -18 Q-15 -26 -31 -22 Z" fill="${pal.hair}"/>
+            ${eyesMap[mood] || eyesMap.smile}
+            ${glasses}
+            ${mouthMap[mood] || mouthMap.smile}
+          </g>
+        `;
+      }
+
+      function renderBackground(bgType) {
+        const layerBg = document.getElementById("layerBg");
+        const layerFg = document.getElementById("layerFg");
+        const layerLights = document.getElementById("layerGroundLights");
+        layerFg.innerHTML = "";
+        layerLights.innerHTML = "";
+
+        const pines = `
+          <polygon points="120,550 185,370 250,550" fill="#0f3d2e"/>
+          <polygon points="270,555 345,335 420,555" fill="#14533e"/>
+          <polygon points="940,555 1015,345 1090,555" fill="#14533e"/>
+          <polygon points="1080,550 1150,380 1220,550" fill="#0f3d2e"/>
+        `;
+
+        const city = `
+          <rect x="80" y="290" width="110" height="270" rx="8" fill="#111827"/>
+          <rect x="220" y="230" width="130" height="330" rx="8" fill="#0f172a"/>
+          <rect x="930" y="250" width="120" height="310" rx="8" fill="#0f172a"/>
+          <rect x="1080" y="310" width="115" height="250" rx="8" fill="#111827"/>
+          <g fill="#fde68a" opacity="0.72">
+            <rect x="245" y="265" width="18" height="24" rx="3"/><rect x="280" y="265" width="18" height="24" rx="3"/><rect x="315" y="265" width="18" height="24" rx="3"/>
+            <rect x="245" y="315" width="18" height="24" rx="3"/><rect x="280" y="315" width="18" height="24" rx="3"/>
+            <rect x="960" y="290" width="18" height="24" rx="3"/><rect x="998" y="290" width="18" height="24" rx="3"/>
+            <rect x="960" y="340" width="18" height="24" rx="3"/><rect x="1000" y="340" width="18" height="24" rx="3"/>
+          </g>
+        `;
+
+        if (bgType === "classroom") {
+          layerBg.innerHTML = `
+            <rect x="90" y="130" width="1100" height="420" rx="18" fill="#1e293b" stroke="#475569" stroke-width="4"/>
+            <rect x="250" y="175" width="780" height="210" rx="10" fill="#14532d" stroke="#d97706" stroke-width="10"/>
+            <text x="640" y="275" text-anchor="middle" fill="#fef3c7" font-size="38" font-weight="700">CÙNG NHAU HỌC TỐT · 2027</text>
+          `;
+        } else if (bgType === "cafe") {
+          layerBg.innerHTML = `
+            ${pines}
+            <rect x="330" y="250" width="620" height="260" rx="22" fill="rgba(30,27,46,0.72)" stroke="#fbbf24" stroke-opacity="0.35" stroke-width="3"/>
+            <circle cx="460" cy="300" r="14" fill="#fde68a"/><circle cx="640" cy="290" r="14" fill="#fda4af"/><circle cx="820" cy="300" r="14" fill="#fde68a"/>
+          `;
+          layerFg.innerHTML = `
+            <rect x="470" y="545" width="340" height="26" rx="12" fill="#78350f"/>
+            <rect x="555" y="516" width="32" height="30" rx="6" fill="#fef3c7"/>
+            <rect x="695" y="516" width="32" height="30" rx="6" fill="#fbcfe8"/>
+          `;
+        } else if (bgType === "food") {
+          layerBg.innerHTML = `
+            <rect x="220" y="210" width="840" height="330" rx="24" fill="rgba(69,26,3,0.55)" stroke="#fb923c" stroke-opacity="0.3" stroke-width="3"/>
+          `;
+          layerFg.innerHTML = `
+            <rect x="410" y="548" width="540" height="28" rx="14" fill="#9a3412"/>
+            <ellipse cx="520" cy="542" rx="44" ry="12" fill="#fed7aa"/><ellipse cx="680" cy="542" rx="48" ry="13" fill="#fde68a"/><ellipse cx="840" cy="542" rx="44" ry="12" fill="#fecdd3"/>
+          `;
+        } else if (bgType === "saigon") {
+          layerBg.innerHTML = city;
+        } else if (bgType === "xmas") {
+          layerBg.innerHTML = `${city}${pines}`;
+          layerFg.innerHTML = `
+            <polygon points="640,220 555,390 725,390" fill="#15803d"/>
+            <polygon points="640,295 525,480 755,480" fill="#166534"/>
+            <polygon points="640,375 495,565 785,565" fill="#14532d"/>
+            <circle cx="640" cy="212" r="14" fill="#fde047"/>
+            <circle cx="590" cy="360" r="8" fill="#fb7185"/><circle cx="685" cy="375" r="8" fill="#38bdf8"/><circle cx="560" cy="485" r="9" fill="#fde047"/><circle cx="715" cy="495" r="9" fill="#f472b6"/>
+          `;
+        } else if (bgType === "stars") {
+          layerBg.innerHTML = `
+            <path d="M0 540 Q360 430 640 495 T1280 465 L1280 720 L0 720 Z" fill="#172554" opacity="0.65"/>
+            ${pines}
+          `;
+        } else {
+          layerBg.innerHTML = pines;
+        }
+
+        const scene = SCENES[currentIndex];
+        if (scene && scene.props === "cake") {
+          layerFg.insertAdjacentHTML("beforeend", `
+            <g transform="translate(640, 560)">
+              <rect x="-56" y="-34" width="112" height="44" rx="12" fill="#fbcfe8" stroke="#f472b6" stroke-width="3"/>
+              <path d="M-52 -24 Q-30 -10 -12 -24 Q6 -8 24 -24 Q42 -10 52 -24" fill="#fff1f2"/>
+              <rect x="-4" y="-62" width="8" height="28" rx="3" fill="#fde047"/>
+              <ellipse cx="0" cy="-70" rx="7" ry="12" fill="#fb923c"/>
+            </g>
+          `);
+        }
+
+        for (let i = 0; i < 12; i++) {
+          const cx = 80 + i * 102;
+          const cy = 585 + (i % 2) * 28;
+          layerLights.insertAdjacentHTML("beforeend", `<circle cx="${cx}" cy="${cy}" r="5" fill="#fde68a" opacity="0.38"/>`);
+        }
+      }
+
+      // Stars & snow/shooting-star canvas
+      const fxCanvas = document.getElementById("fxCanvas");
+      const fxCtx = fxCanvas.getContext("2d");
+      let particles = [];
+      let shootingStar = null;
+
+      function resizeCanvas() {
+        const rect = fxCanvas.getBoundingClientRect();
+        fxCanvas.width = Math.max(1, Math.floor(rect.width * (window.devicePixelRatio || 1)));
+        fxCanvas.height = Math.max(1, Math.floor(rect.height * (window.devicePixelRatio || 1)));
+      }
+
+      function syncParticles(density) {
+        const target = Math.floor(density * 65);
+        while (particles.length < target) {
+          particles.push({
+            x: Math.random() * fxCanvas.width,
+            y: Math.random() * fxCanvas.height,
+            r: 1.5 + Math.random() * 3.2,
+            vy: 0.7 + Math.random() * 1.8,
+            vx: -0.4 + Math.random() * 0.8
+          });
+        }
+        if (particles.length > target) particles.length = target;
+      }
+
+      function tickFx() {
+        try {
+          fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+          fxCtx.fillStyle = "rgba(255,255,255,0.82)";
+          for (const p of particles) {
+            p.x += p.vx;
+            p.y += p.vy;
+            if (p.y > fxCanvas.height) { p.y = -6; p.x = Math.random() * fxCanvas.width; }
+            if (p.x < 0) p.x = fxCanvas.width;
+            if (p.x > fxCanvas.width) p.x = 0;
+            fxCtx.beginPath();
+            fxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            fxCtx.fill();
+          }
+
+          const scene = SCENES[currentIndex];
+          if (scene && scene.shooting && !shootingStar && Math.random() < 0.008) {
+            shootingStar = {
+              x: fxCanvas.width * (0.2 + Math.random() * 0.6),
+              y: fxCanvas.height * 0.12,
+              vx: 7.5,
+              vy: 3.4,
+              life: 28
+            };
+          }
+          if (shootingStar) {
+            fxCtx.strokeStyle = "rgba(254,240,138,0.92)";
+            fxCtx.lineWidth = 2.5;
+            fxCtx.beginPath();
+            fxCtx.moveTo(shootingStar.x, shootingStar.y);
+            fxCtx.lineTo(shootingStar.x - shootingStar.vx * 5, shootingStar.y - shootingStar.vy * 5);
+            fxCtx.stroke();
+            shootingStar.x += shootingStar.vx;
+            shootingStar.y += shootingStar.vy;
+            shootingStar.life -= 1;
+            if (shootingStar.life <= 0) shootingStar = null;
+          }
+        } catch (_) {}
+        requestAnimationFrame(tickFx);
+      }
+
+      // Mini-games
+      const giftTips = [
+        "Như: 'Chia nhỏ bài ra thì không còn rối nữa đâu.'",
+        "Như: 'Ngủ đủ giấc cũng là cách thương bản thân.'",
+        "Như: 'Sai một câu không sao, tụi mình sửa lại.'",
+        "Như: 'Nhớ ăn sáng trước khi tới lớp nha.'",
+        "Như: 'Cố gắng vừa đủ, vui là chính bà ơi!'"
+      ];
+
+      function openGiftGame() {
+        const overlay = document.getElementById("overlayGift");
+        const arena = document.getElementById("giftArena");
+        const hint = document.getElementById("giftHint");
+        const prog = document.getElementById("giftProgress");
+        const btn = document.getElementById("btnGiftContinue");
+        overlay.classList.add("open");
+        arena.innerHTML = "";
+        btn.disabled = true;
+        let done = 0;
+        prog.textContent = "0 / 5";
+        hint.textContent = "Chạm vào 5 hộp quà ấm áp để mở lời khuyên dễ thương của Như.";
+
+        const coords = [[16, 30], [38, 68], [54, 28], [74, 65], [88, 34]];
+        coords.forEach(([x, y], i) => {
+          const item = document.createElement("button");
+          item.type = "button";
+          item.className = "game-item";
+          item.style.left = x + "%";
+          item.style.top = y + "%";
+          item.textContent = "🎁";
+          item.addEventListener("click", () => {
+            if (item.classList.contains("done")) return;
+            item.classList.add("done");
+            item.textContent = "✨";
+            AudioEngine.tap();
+            done += 1;
+            prog.textContent = done + " / 5";
+            hint.textContent = giftTips[i];
+            if (done >= 5) btn.disabled = false;
+          });
+          arena.appendChild(item);
+        });
+
+        btn.onclick = () => {
+          overlay.classList.remove("open");
+          goToScene(currentIndex + 1);
+        };
+      }
+
+      const wishNotes = [
+        "Đèn 1: Chúc Như & Thiện luôn ấm áp dù cách xa.",
+        "Đèn 2: Chúc sinh nhật 01/01/2027 rực rỡ như sao trời.",
+        "Đèn 3: Chúc những buổi học chung, đi ăn luôn đầy tiếng cười.",
+        "Đèn 4: Chúc năm mới bình an cho cả nhóm bạn thân."
+      ];
+
+      function openWishGame() {
+        const overlay = document.getElementById("overlayWish");
+        const arena = document.getElementById("wishArena");
+        const hint = document.getElementById("wishHint");
+        const prog = document.getElementById("wishProgress");
+        const btn = document.getElementById("btnWishContinue");
+        overlay.classList.add("open");
+        arena.innerHTML = "";
+        btn.disabled = true;
+        let done = 0;
+        prog.textContent = "0 / 4";
+        hint.textContent = "Chạm vào 4 chiếc đèn trời để gửi lời chúc sinh nhật đầu năm cho Như & Thiện.";
+
+        const coords = [[18, 76], [40, 76], [64, 76], [84, 76]];
+        coords.forEach(([x, y], i) => {
+          const item = document.createElement("button");
+          item.type = "button";
+          item.className = "game-item";
+          item.style.left = x + "%";
+          item.style.top = y + "%";
+          item.style.transition = "top 1.2s ease, opacity 1.2s ease";
+          item.textContent = "🏮";
+          item.addEventListener("click", () => {
+            if (item.classList.contains("done")) return;
+            item.classList.add("done");
+            AudioEngine.tap();
+            item.style.top = "18%";
+            item.style.opacity = "0.35";
+            done += 1;
+            prog.textContent = done + " / 4";
+            hint.textContent = wishNotes[i];
+            if (done >= 4) btn.disabled = false;
+          });
+          arena.appendChild(item);
+        });
+
+        btn.onclick = () => {
+          overlay.classList.remove("open");
+          goToScene(currentIndex + 1);
+        };
+      }
+
+      // Main VN state
+      let currentIndex = 0;
+      let autoTimer = null;
+      let typewriterTimer = null;
+
+      const sceneSelect = document.getElementById("sceneSelect");
+      const btnAudio = document.getElementById("btnAudio");
+      const btnReplay = document.getElementById("btnReplay");
+      const btnPrev = document.getElementById("btnPrev");
+      const btnNext = document.getElementById("btnNext");
+      const btnAuto = document.getElementById("btnAuto");
+
+      SCENES.forEach((s, idx) => {
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        opt.textContent = `Cảnh ${s.id}: ${s.title}`;
+        sceneSelect.appendChild(opt);
+      });
+
+      function stopAuto() {
+        if (autoTimer) {
+          clearInterval(autoTimer);
+          autoTimer = null;
+        }
+        btnAuto.classList.remove("active");
+        btnAuto.textContent = "▶ Tự động";
+      }
+
+      function renderStarsSvg() {
+        const g = document.getElementById("layerStars");
+        let out = "";
+        for (let i = 0; i < 42; i++) {
+          const cx = (i * 97) % 1260 + 10;
+          const cy = (i * 53) % 340 + 14;
+          const r = (i % 3 === 0) ? 2.4 : 1.3;
+          out += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fef9c3" opacity="${0.35 + (i % 5) * 0.13}"/>`;
+        }
+        g.innerHTML = out;
+      }
+
+      function applyCharacter(role, cfg) {
+        const el = document.getElementById("char" + role.charAt(0).toUpperCase() + role.slice(1));
+        if (!el) return;
+        if (!cfg || !cfg.show) {
+          el.style.opacity = "0";
+          return;
+        }
+        el.innerHTML = buildCharacterSVG(role, cfg.mood || "happy");
+        el.setAttribute("class", "char-layer " + (cfg.anim || "anim-idle"));
+        el.style.transform = `translate(${cfg.x}px, ${cfg.y}px)`;
+        el.style.opacity = "1";
+      }
+
+      function typeText(text) {
+        const el = document.getElementById("dialogueText");
+        if (typewriterTimer) clearInterval(typewriterTimer);
+        el.textContent = "";
+        let i = 0;
+        typewriterTimer = setInterval(() => {
+          i += 1;
+          el.textContent = text.slice(0, i);
+          if (i >= text.length) {
+            clearInterval(typewriterTimer);
+            typewriterTimer = null;
+          }
+        }, 18);
+      }
+
+      function goToScene(index) {
+        currentIndex = Math.max(0, Math.min(SCENES.length - 1, index));
+        const s = SCENES[currentIndex];
+
+        sceneSelect.value = String(currentIndex);
+        document.getElementById("sceneCounter").textContent = `Cảnh ${s.id} / ${SCENES.length}`;
+        document.getElementById("sceneTitle").textContent = s.title;
+        document.getElementById("speakerBadge").textContent = s.speaker;
+        document.getElementById("locationTag").textContent = s.location;
+        document.getElementById("progressFill").style.width = ((currentIndex + 1) / SCENES.length * 100) + "%";
+
+        document.getElementById("skyStop0").setAttribute("stop-color", s.sky[0]);
+        document.getElementById("skyStop1").setAttribute("stop-color", s.sky[1]);
+        document.getElementById("skyStop2").setAttribute("stop-color", s.sky[2]);
+        document.getElementById("auraStop").setAttribute("stop-color", s.aura);
+
+        renderBackground(s.bg);
+        applyCharacter("friend", s.chars.friend);
+        applyCharacter("truc", s.chars.truc);
+        applyCharacter("nhu", s.chars.nhu);
+        applyCharacter("thien", s.chars.thien);
+
+        syncParticles(s.snow || 0.3);
+        typeText(s.text);
+
+        btnPrev.disabled = currentIndex === 0;
+        btnNext.textContent = currentIndex === SCENES.length - 1 ? "Hoàn tất ★" : "Tiếp tục →";
+
+        if (s.minigame === "gift") {
+          stopAuto();
+          openGiftGame();
+        } else if (s.minigame === "wish") {
+          stopAuto();
+          openWishGame();
+        }
+      }
+
+      btnNext.addEventListener("click", () => {
+        AudioEngine.tap();
+        if (currentIndex < SCENES.length - 1) goToScene(currentIndex + 1);
+        else goToScene(0);
+      });
+
+      btnPrev.addEventListener("click", () => {
+        AudioEngine.tap();
+        if (currentIndex > 0) goToScene(currentIndex - 1);
+      });
+
+      btnReplay.addEventListener("click", () => {
+        stopAuto();
+        document.getElementById("overlayGift").classList.remove("open");
+        document.getElementById("overlayWish").classList.remove("open");
+        goToScene(0);
+      });
+
+      sceneSelect.addEventListener("change", (e) => {
+        stopAuto();
+        goToScene(Number(e.target.value) || 0);
+      });
+
+      btnAuto.addEventListener("click", () => {
+        if (autoTimer) {
+          stopAuto();
+        } else {
+          btnAuto.classList.add("active");
+          btnAuto.textContent = "❚❚ Đang tự động";
+          autoTimer = setInterval(() => {
+            if (currentIndex < SCENES.length - 1) {
+              goToScene(currentIndex + 1);
+            } else {
+              stopAuto();
+            }
+          }, 4200);
+        }
+      });
+
+      btnAudio.addEventListener("click", () => {
+        const on = AudioEngine.toggle();
+        btnAudio.classList.toggle("active", on);
+        btnAudio.textContent = on ? "♪ Nhạc: Bật" : "♪ Nhạc: Tắt";
+      });
+
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+      renderStarsSvg();
+      goToScene(0);
+      tickFx();
+    })();
+  </script>
+</body>
+</html>
